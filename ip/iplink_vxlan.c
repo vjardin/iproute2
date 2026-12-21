@@ -67,6 +67,7 @@ static void print_explain(FILE *f)
 		"		[ [no]remcsumtx ] [ [no]remcsumrx ]\n"
 		"		[ [no]localbypass ]\n"
 		"		[ [no]external ] [ gbp ] [ gpe ]\n"
+		"		[ gbp_src { none | mark } ]\n"
 		"		[ [no]vnifilter ]\n"
 		"		[ [no]mcroute ]\n"
 		"\n"
@@ -365,6 +366,19 @@ static int vxlan_parse_opt(struct link_util *lu, int argc, char **argv,
 			metadata = 0;
 			addattr8(n, 1024, IFLA_VXLAN_COLLECT_METADATA,
 				 metadata);
+		} else if (strcmp(*argv, "gbp_src") == 0) {
+			__u32 src;
+
+			NEXT_ARG();
+			check_duparg(&attrs, IFLA_VXLAN_GBP_SRC, "gbp_src",
+				     *argv);
+			if (strcmp(*argv, "none") == 0)
+				src = VXLAN_GBP_SRC_NONE;
+			else if (strcmp(*argv, "mark") == 0)
+				src = VXLAN_GBP_SRC_MARK;
+			else
+				invarg("gbp_src", *argv);
+			addattr32(n, 1024, IFLA_VXLAN_GBP_SRC, src);
 		} else if (!matches(*argv, "gbp")) {
 			check_duparg(&attrs, IFLA_VXLAN_GBP, *argv, *argv);
 			addattr_l(n, 1024, IFLA_VXLAN_GBP, NULL, 0);
@@ -633,6 +647,15 @@ static void vxlan_print_opt(struct link_util *lu, FILE *f, struct rtattr *tb[])
 
 	if (tb[IFLA_VXLAN_GBP])
 		print_null(PRINT_ANY, "gbp", "gbp ", NULL);
+	if (tb[IFLA_VXLAN_GBP_SRC]) {
+		__u32 src = rta_getattr_u32(tb[IFLA_VXLAN_GBP_SRC]);
+
+		if (src == VXLAN_GBP_SRC_MARK)
+			print_string(PRINT_ANY, "gbp_src", "gbp_src %s ",
+				     "mark");
+		else
+			print_string(PRINT_JSON, "gbp_src", NULL, "none");
+	}
 	if (tb[IFLA_VXLAN_GPE])
 		print_null(PRINT_ANY, "gpe", "gpe ", NULL);
 
