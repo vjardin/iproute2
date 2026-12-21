@@ -701,6 +701,8 @@ the following additional arguments are supported:
 ] [
 .B gbp
 ] [
+.BR gbp_src " { " none " | " mark " }"
+] [
 .B gpe
 ] [
 .RB [ no ] vnifilter
@@ -889,6 +891,28 @@ Example:
   iptables -A OUTPUT [...] -j MARK --set-mark 0x800FF
 
 .in -4
+
+.sp
+.BR gbp_src " { " none " | " mark " }"
+- selects the Group Policy ID of the packets that a device in
+.B external
+mode sends when their tunnel metadata has no VXLAN option, as with a route
+that has an
+.B encap ip
+without
+.BR vxlan_opts .
+With
+.BR none ,
+the default, they have no Group Policy ID. With
+.BR mark ,
+they have the mark of the packet, as the packets of a device that is not in
+.B external
+mode. A VXLAN option of the tunnel metadata is always preferred. Only
+supported together with the
+.B external
+and
+.B gbp
+keywords.
 
 .sp
 .B gpe
